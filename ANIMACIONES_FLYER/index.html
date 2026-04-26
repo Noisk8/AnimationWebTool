@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FLYER FX — Animador Avanzado</title>
+  <meta name="description" content="Animador cinematográfico con Three.js. Mezcla todos los efectos libremente: zoom, glitch, VHS, dream, RGB split y más."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <span class="logo-icon">⬡</span>
+    <span class="logo-text">FLYER <span class="logo-accent">FX</span></span>
+    <span class="logo-badge">Advanced Mixer</span>
+  </div>
+  <div class="header-tagline">Three.js Image Animator</div>
+</header>
+
+<main class="app-layout">
+
+  <!-- ══════ LEFT PANEL ══════ -->
+  <aside class="panel panel-left">
+
+    <!-- Upload -->
+    <section class="section">
+      <h2 class="section-title"><span class="icon">📁</span>Imagen</h2>
+      <div class="upload-zone" id="uploadZone">
+        <div class="upload-icon">🖼️</div>
+        <div class="upload-text">Arrastra o haz clic</div>
+        <div class="upload-sub">JPG, PNG, WEBP, GIF</div>
+        <input type="file" id="imageInput" accept="image/*" hidden/>
+      </div>
+      <div class="image-info" id="imageInfo" style="display:none">
+        <span id="imageName">—</span>
+        <button class="btn-icon" id="removeImage">✕</button>
+      </div>
+    </section>
+
+    <!-- Zoom Controls -->
+    <section class="section">
+      <h2 class="section-title"><span class="icon">🔭</span>Zoom</h2>
+
+      <div class="zoom-direction-row">
+        <button class="zoom-dir-btn active" id="zoomNone" data-dir="none">
+          <span>—</span><small>Estático</small>
+        </button>
+        <button class="zoom-dir-btn" id="zoomIn" data-dir="in">
+          <span>🔍+</span><small>Zoom In</small>
+        </button>
+        <button class="zoom-dir-btn" id="zoomOut" data-dir="out">
+          <span>🔍−</span><small>Zoom Out</small>
+        </button>
+        <button class="zoom-dir-btn" id="zoomPulse" data-dir="pulse">
+          <span>💓</span><small>Pulso</small>
+        </button>
+      </div>
+
+      <div class="param-group">
+        <label class="param-label">
+          <span>Velocidad zoom</span>
+          <span class="param-value" id="zoomSpeedVal">1.0x</span>
+        </label>
+        <input type="range" class="slider" id="zoomSpeed" min="1" max="100" value="30"/>
+      </div>
+      <div class="param-group">
+        <label class="param-label">
+          <span>Escala máxima</span>
+          <span class="param-value" id="zoomMaxVal">1.5x</span>
+        </label>
+        <input type="range" class="slider" id="zoomMax" min="100" max="400" value="150"/>
+      </div>
+      <div class="param-group">
+        <label class="param-label">
+          <span>Posición X del foco</span>
+          <span class="param-value" id="zoomFocusXVal">50%</span>
+        </label>
+        <input type="range" class="slider" id="zoomFocusX" min="0" max="100" value="50"/>
+      </div>
+      <div class="param-group">
+        <label class="param-label">
+          <span>Posición Y del foco</span>
+          <span class="param-value" id="zoomFocusYVal">50%</span>
+        </label>
+        <input type="range" class="slider" id="zoomFocusY" min="0" max="100" value="50"/>
+      </div>
+    </section>
+
+    <!-- Camera Movement -->
+    <section class="section">
+      <h2 class="section-title"><span class="icon">🎥</span>Movimiento de cámara</h2>
+      <div class="param-group">
+        <label class="param-label">
+          <span>Pan horizontal</span>
+          <span class="param-value" id="panXVal">0%</span>
+        </label>
+        <input type="range" class="slider" id="panX" min="-50" max="50" value="0"/>
+      </div>
+      <div class="param-group">
+        <label class="param-label">
+          <span>Pan vertical</span>
+          <span class="param-value" id="panYVal">0%</span>
+        </label>
+        <input type="range" class="slider" id="panY" min="-50" max="50" value="0"/>
+      </div>
+      <div class="param-group">
+        <label class="param-label">
+          <span>Rotación</span>
+          <span class="param-value" id="rotateVal">0°</span>
+        </label>
+        <input type="range" class="slider" id="rotate" min="-30" max="30" value="0"/>
+      </div>
+    </section>
+
+  </aside>
+
+  <!-- ══════ CENTER ══════ -->
+  <div class="canvas-area">
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <div class="canvas-placeholder" id="canvasPlaceholder">
+        <div class="placeholder-icon">⬡</div>
+        <div class="placeholder-text">Carga una imagen para comenzar</div>
+        <button class="btn-upload-big" id="btnUploadBig">📂 Seleccionar imagen</button>
+      </div>
+      <canvas id="glCanvas"></canvas>
+    </div>
+
+    <!-- Playback -->
+    <div class="playback-bar">
+      <button class="btn-play" id="btnPlay" disabled title="Play/Pausa">
+        <span id="playIcon">▶</span>
+      </button>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <span class="time-display" id="timeDisplay">0.0s</span>
+      </div>
+      <button class="btn-reset" id="btnReset" disabled title="Reiniciar">↺</button>
+    </div>
+
+    <!-- Export -->
+    <div class="export-bar">
+      <div class="export-options">
+        <label class="export-label">Res:</label>
+        <select class="select-box" id="exportRes">
+          <option value="720">720p</option>
+          <option value="1080" selected>1080p</option>
+          <option value="1440">1440p</option>
+        </select>
+        <label class="export-label">FPS:</label>
+        <select class="select-box" id="exportFps">
+          <option value="24">24</option>
+          <option value="30" selected>30</option>
+          <option value="60">60</option>
+        </select>
+        <label class="export-label">Calidad:</label>
+        <select class="select-box" id="exportQuality">
+          <option value="low">Baja</option>
+          <option value="medium" selected>Media</option>
+          <option value="high">Alta</option>
+        </select>
+        <label class="export-label">Duración:</label>
+        <select class="select-box" id="exportDuration">
+          <option value="3">3s</option>
+          <option value="5" selected>5s</option>
+          <option value="10">10s</option>
+          <option value="15">15s</option>
+          <option value="30">30s</option>
+        </select>
+      </div>
+      <button class="btn-export" id="btnExport" disabled>
+        <span>⬇</span> <span id="exportLabel">Exportar MP4</span>
+      </button>
+    </div>
+
+    <div class="recording-bar" id="recordingBar" style="display:none">
+      <div class="rec-indicator"></div>
+      <span id="recLabel">Grabando…</span>
+      <div class="rec-progress-wrap">
+        <div class="rec-progress-fill" id="recProgressFill"></div>
+      </div>
+      <span id="recPercent">0%</span>
+    </div>
+  </div>
+
+  <!-- ══════ RIGHT PANEL ══════ -->
+  <aside class="panel panel-right">
+
+    <!-- FX MIXER -->
+    <section class="section">
+      <h2 class="section-title"><span class="icon">🎛️</span>FX Mixer — Combina todo</h2>
+      <p class="mixer-note">Activa y ajusta cada efecto individualmente. Se mezclan en tiempo real.</p>
+
+      <!-- Glitch -->
+      <div class="fx-row" id="fxrow-glitch">
+        <div class="fx-header">
+          <label class="fx-toggle">
+            <input type="checkbox" id="fx-glitch" class="fx-check"/>
+            <span class="fx-toggle-ui"></span>
+          </label>
+          <span class="fx-icon">📡</span>
+          <span class="fx-name">Glitch</span>
+          <span class="fx-val" id="fxv-glitch">0%</span>
+        </div>
+        <input type="range" class="slider fx-slider" id="fxi-glitch" min="0" max="100" value="50" disabled/>
+      </div>
+
+      <!-- RGB Split -->
+      <div class="fx-row" id="fxrow-rgb">
+        <div class="fx-header">
+          <label class="fx-toggle">
+            <input type="checkbox" id="fx-rgb" class="fx-check"/>
+            <span class="fx-toggle-ui"></span>
+          </label>
+          <span class="fx-icon">🔴</span>
+          <span class="fx-name">RGB Split</span>
+          <span class="fx-val" id="fxv-rgb">0%</span>
+        </div>
+        <input type="range" class="slider fx-slider" id="fxi-rgb" min="0" max="100" value="50" disabled/>
+      </div>
+
+      <!-- VHS -->
+      <div class="fx-row" id="fxrow-vhs">
+        <div class="fx-header">
+          <label class="fx-toggle">
+            <input type="checkbox" id="fx-vhs" class="fx-check"/>
+            <span class="fx-toggle-ui"></span>
+          </label>
+          <span class="fx-icon">📼</span>
+          <span class="fx-name">VHS Lines</span>
+          <span class="fx-val" id="fxv-vhs">0%</span>
+        </div>
+        <input type="range" class="slider fx-slider" id="fxi-vhs" min="0" max="100" value="50" disabled/>
+      </div>
+
+      <!-- Dream Blur -->
+      <div class="fx-row" id="fxrow-dream">
+        <div class="fx-header">
+          <label class="fx-toggle">
+            <input type="checkbox" id="fx-dream" class="fx-check"/>
+            <span class="fx-toggle-ui"></span>
+          </label>
+          <span class="fx-icon">🌫️</span>
+          <span class="fx-name">Dream Blur</span>
+          <span class="fx-val" id="fxv-dream">0%</span>
+        </div>
+        <input type="range" class="slider fx-slider" id="fxi-dream" min="0" max="100" value="50" disabled/>
+      </div>
+
+      <!-- Color Shift -->
+      <div class="fx-row" id="fxrow-colorshift">
+        <div class="fx-header">
+          <label class="fx-toggle">
+            <input type="checkbox" id="fx-colorshift" class="fx-check"/>
+            <span class="fx-toggle-ui"></span>
+          </label>
+          <span class="fx-icon">🌈</span>
+          <span class="fx-name">Color Shift</span>
+          <span class="fx-val" id="fxv-colorshift">0%</span>
+        </div>
+        <input type="range" class="slider fx-slider" id="fxi-colorshift" min="0" max="100" value="50" disabled/>
+      </div>
+
+      <!-- Shake -->
+      <div class="fx-row" id="fxrow-shake">
+        <div class="fx-header">
+          <label class="fx-toggle">
+            <input type="checkbox" id="fx-shake" class="fx-check"/>
+            <span class="fx-toggle-ui"></span>
+          </label>
+          <span class="fx-icon">🌊</span>
+          <span class="fx-name">Camera Shake</span>
+          <span class="fx-val" id="fxv-shake">0%</span>
+        </div>
+        <input type="range" class="slider fx-slider" id="fxi-shake" min="0" max="100" value="50" disabled/>
+      </div>
+
+      <!-- Noise -->
+      <div class="fx-row" id="fxrow-noise">
+        <div class="fx-header">
+          <label class="fx-toggle">
+            <input type="checkbox" id="fx-noise" class="fx-check"/>
+            <span class="fx-toggle-ui"></span>
+          </label>
+          <span class="fx-icon">📺</span>
+          <span class="fx-name">Film Grain</span>
+          <span class="fx-val" id="fxv-noise">0%</span>
+        </div>
+        <input type="range" class="slider fx-slider" id="fxi-noise" min="0" max="100" value="40" disabled/>
+      </div>
+
+      <!-- Vignette -->
+      <div class="fx-row" id="fxrow-vignette">
+        <div class="fx-header">
+          <label class="fx-toggle">
+            <input type="checkbox" id="fx-vignette" class="fx-check"/>
+            <span class="fx-toggle-ui"></span>
+          </label>
+          <span class="fx-icon">🌑</span>
+          <span class="fx-name">Vignette</span>
+          <span class="fx-val" id="fxv-vignette">0%</span>
+        </div>
+        <input type="range" class="slider fx-slider" id="fxi-vignette" min="0" max="100" value="60" disabled/>
+      </div>
+
+      <!-- Tint -->
+      <div class="fx-row" id="fxrow-tint">
+        <div class="fx-header">
+          <label class="fx-toggle">
+            <input type="checkbox" id="fx-tint" class="fx-check"/>
+            <span class="fx-toggle-ui"></span>
+          </label>
+          <span class="fx-icon">🎨</span>
+          <span class="fx-name">Color Tint</span>
+          <span class="fx-val" id="fxv-tint">0%</span>
+        </div>
+        <div class="tint-row">
+          <input type="color" id="tintColor" class="color-picker" value="#7c3aed"/>
+          <input type="range" class="slider fx-slider" id="fxi-tint" min="0" max="80" value="30" disabled style="flex:1"/>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Presets -->
+    <section class="section">
+      <h2 class="section-title"><span class="icon">⚡</span>Presets</h2>
+      <div class="preset-list">
+        <button class="preset-btn" data-preset="cinematic">🎬 <span>Cinematic</span></button>
+        <button class="preset-btn" data-preset="cyberpunk">🤖 <span>Cyberpunk</span></button>
+        <button class="preset-btn" data-preset="dreamy">💭 <span>Dreamy</span></button>
+        <button class="preset-btn" data-preset="retro">📺 <span>Retro VHS</span></button>
+        <button class="preset-btn" data-preset="energy">🔴 <span>Energy</span></button>
+        <button class="preset-btn" data-preset="horror">👁️ <span>Horror</span></button>
+        <button class="preset-btn" data-preset="reset">🗑️ <span>Limpiar todo</span></button>
+      </div>
+    </section>
+
+    <!-- Info -->
+    <section class="section">
+      <h2 class="section-title"><span class="icon">ℹ️</span>Estado</h2>
+      <div class="info-grid">
+        <div class="info-item"><span class="info-label">Resolución</span><span class="info-value" id="infoRes">—</span></div>
+        <div class="info-item"><span class="info-label">FPS</span><span class="info-value" id="infoFps">60</span></div>
+        <div class="info-item"><span class="info-label">Efectos ON</span><span class="info-value" id="infoFxCount">0</span></div>
+        <div class="info-item"><span class="info-label">Estado</span><span class="info-value status-idle" id="infoStatus">Esperando</span></div>
+      </div>
+    </section>
+
+  </aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
